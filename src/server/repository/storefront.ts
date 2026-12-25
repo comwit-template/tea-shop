@@ -24,6 +24,9 @@ export async function save(input: StorefrontInput) {
   await ensureUploaded(db, [
     ...input.banners.map((banner) => banner.image),
     ...input.collections.flatMap((section) => section.image ?? []),
+    ...[input.stage.image, input.stage.mobileImage, input.stage.bag].filter(
+      (image) => !!image,
+    ),
   ]);
   await db
     .insert(storefrontContent)

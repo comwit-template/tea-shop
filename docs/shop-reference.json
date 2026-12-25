@@ -2646,6 +2646,11 @@
       "intercepted": false
     },
     {
+      "file": "src/app/(app)/(top-level)/gift/page.tsx",
+      "path": "/gift",
+      "intercepted": false
+    },
+    {
       "file": "src/app/(app)/(entry)/login/page.tsx",
       "path": "/login",
       "intercepted": false
@@ -2668,6 +2673,11 @@
     {
       "file": "src/app/(app)/(entry)/signup/page.tsx",
       "path": "/signup",
+      "intercepted": false
+    },
+    {
+      "file": "src/app/(app)/(top-level)/steep/page.tsx",
+      "path": "/steep",
       "intercepted": false
     }
   ]

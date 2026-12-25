@@ -1,10 +1,15 @@
 "use client";
 
+import Link from "next/link";
+import { Button } from "@/lib/components/ui/button";
 import { useCatalog } from "@/services/app/state/catalog";
 import { storefrontText } from "@/lib/ui-text";
 import { EmptyState } from "@/lib/components/ui/empty-state";
 import { Pager } from "@/lib/components/ui/pager";
 import { ProductCard } from "@/services/app/_components/product-card";
+
+/** 한 줄에 넷, 셋, 둘씩 놓아도 줄이 채워지는 수. */
+const PAGE_SIZE = 24;
 
 // 이 목록이 받은 URL 조건을 사용한다. 상세로 전환하는 중에도 목록의 조건은 바뀌지 않는다.
 export function ProductList({ params }: { params: URLSearchParams }) {
@@ -15,7 +20,7 @@ export function ProductList({ params }: { params: URLSearchParams }) {
   const catalog = useCatalog((state) => ({
     list: state.list.suspend({
       filter: { ...state.filter, categoryId, search },
-      pageable: { page, limit: 20 },
+      pageable: { page, limit: PAGE_SIZE },
     }),
     actions: state.actions,
   }));
@@ -24,11 +29,21 @@ export function ProductList({ params }: { params: URLSearchParams }) {
   if (list.isError)
     return <p className="mt-8 text-body text-destructive">{list.error}</p>;
   if (list.data.items.length === 0)
-    return <EmptyState className="mt-8" title={storefrontText.empty} />;
+    return (
+      <EmptyState
+        className="mt-8"
+        title={storefrontText.empty}
+        action={
+          <Button asChild variant="outline">
+            <Link href="/products">차 모두 보기</Link>
+          </Button>
+        }
+      />
+    );
 
   return (
     <>
-      <ul aria-busy={list.isFetching} className="shop-product-grid">
+      <ul aria-busy={list.isFetching} className="qk-grid">
         {list.data.items.map((product) => (
           <li key={product.id}>
             <ProductCard product={product} />

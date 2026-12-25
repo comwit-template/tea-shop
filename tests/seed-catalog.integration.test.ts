@@ -78,7 +78,9 @@ async function visible(view: unknown) {
   let text = JSON.stringify(view).replaceAll(STORED, "/sample/");
   for (const [id, slug] of slugs) text = text.replaceAll(id, slug);
   return JSON.parse(text, (key, value) =>
-    ["width", "height", "createdLabel"].includes(key) ? undefined : value,
+    ["width", "height", "thumb", "createdLabel"].includes(key)
+      ? undefined
+      : value,
   );
 }
 const allProducts = async () =>
@@ -115,6 +117,10 @@ it("keeps the owner's edits, category photos and stock when it runs again", asyn
   const { id, slug, name } = (await catalogRepository.findCategories())[0];
   await catalogRepository.save(
     { ...presentProduct(product), name: "주인이 고친 상품" },
+    "owner",
+  );
+  await catalogRepository.saveCategory(
+    { id, slug, name, image: Object.values(photos)[0] },
     "owner",
   );
   // 사진을 보내지 않으면 저장된 사진을 그대로 둔다.

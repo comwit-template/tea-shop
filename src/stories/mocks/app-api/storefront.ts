@@ -5,6 +5,14 @@ export const storefront = {
     name: db.settings.name,
     banners: db.storefront.banners.filter((banner) => banner.enabled),
     categories: db.categories,
+    stage: {
+      ...db.storefront.stage,
+      products: (db.storefront.stage?.productIds ?? []).flatMap((id) =>
+        db.products.filter(
+          (product) => product.id === id && product.status === "active",
+        ),
+      ),
+    },
     collections: db.storefront.collections
       .map((section) => ({
         title: section.title,

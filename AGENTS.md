@@ -43,14 +43,15 @@ resource IDs or `DATABASE_URL`. Do not start the dev server during setup.
   running on samples with no database or photo storage yet, and give this message to
   copy and fill in:
 
-  > 이 사이트를 우리 가게에 맞게 바꿔 줘.
+  > 이 사이트를 우리 차 브랜드에 맞게 바꿔 줘.
   >
-  > 상호:
-  > 하는 일:
-  > 전화번호와 이메일:
-  > 주소와 영업시간:
-  > 대표 상품과 가격:
-  > 배송비와 무료 배송 기준:
+  > 브랜드 이름:
+  > 파는 차와 용량, 가격:
+  > 차마다 물 온도와 우리는 시간:
+  > 맛과 카페인:
+  > 원재료와 원산지, 제조원:
+  > 선물 포장과 가격:
+  > 배송비와 사업자 정보:
   > 원하는 색이나 분위기:
   >
   > 빈칸은 나한테 물어봐 줘. 견본으로 들어 있는 이름, 글, 사진, 상품을 이 정보에 맞게 전부 맞춰 줘. 다 되면 데이터베이스와 사진 저장소를 연결해 관리자에서 고칠 수 있게 하고, 실제로 주문을 받게 바꿔서 배포해 줘.
@@ -62,13 +63,6 @@ resource IDs or `DATABASE_URL`. Do not start the dev server during setup.
 - "DB 연동해줘", "스토리지 연동해줘", or a request to edit products in the admin, start
   selling or take orders mean the same skill from its connect step, with the sample as it is.
 - Never add a second sample path or connect sample orders to payment.
-
-## First shop request
-
-For the first storefront request in a generated project, use the `shop-setup` skill
-while it is installed. It selects a brand reference, preserves commerce/admin
-behavior, shapes the sample shop and removes only its own bootstrap files
-after successful checks. Do not run that one-time cleanup in this source repository.
 
 ## Development Flow
 
@@ -278,9 +272,29 @@ first-time app setup again. Preserve checkout's layout and payment widget lifecy
 when extending navigation. No migration in `migrations/` is applied by the template;
 `open-shop` applies them once the user has agreed.
 
-A detail page body is `products.detail` (`src/lib/commerce/product-detail.ts`): scenes,
-swatches, facts, table, notice. A home section with an `image` shows it large beside its
-products, so it also serves as a lookbook entry. Whatever a design adds to a screen must
+The look is one idea: paper tags on cotton threads are the product list, and pulling one lowers a
+tea bag into a full-width glass tank whose water takes that tea's colour. The page is white; the
+only colour is the tea in the water. `SteepStage` (`src/services/app/_components/steep-stage.tsx`)
+draws it for the home, `/steep` and the detail page with the same timer
+(`src/services/app/state/steep`): `TeaThread` is one thread (drag, click, arrow keys), `Water` paints
+the colour, `SteepPanel` shows time, strength and the add-to-cart button.
+`detail.steep` (temperature, light/normal/strong seconds, colour, water, amount) decides whether a
+product can hang. `src/lib/steep.ts` turns the colour and strength into the water shade; light and
+strong are derived, never entered. `home.stage` holds the hanging order, the two tank photos and
+the one tea bag photo every tea shares. The water starts 20% below the top of the tank photo
+(`--rim` in `globals.css`); a new photo must match it. The canvas multiplies over the photo, so the
+tank must be shot with clear water on a pale ground.
+Thread, tag and tank sizes are the custom properties of `.qk-stage`; the longest thread ends above
+the tank by calculation, so change the properties, not the children.
+`SteepWatch` in the app layout keeps the screen awake while steeping and announces the end; sound
+plays only for someone who turned it on. With reduced motion the threads stay still and the water
+only deepens.
+Gift sets are products with `detail.teas`; `/gift` lists them and links names to teas.
+Copy never claims an effect on the body (식품표시광고법); see `open-shop`.
+
+A detail page body is `products.detail` (`src/lib/commerce/product-detail.ts`): steep, leaf, tastes,
+caffeine, teas, scenes, swatches, facts, table, notice. A home section with an `image` shows it large
+beside its products. Whatever a design adds to a screen must
 be editable in the admin and copied by `pnpm seed:catalog`.
 
 <!-- comwit:payment-setup -->

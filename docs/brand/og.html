@@ -1,0 +1,116 @@
+<!doctype html>
+<!-- 공유 이미지 원본. 1200×630 으로 열어 찍은 것이 public/og.png 다. 이름과 색을 바꾸면 여기도 고친다. -->
+<html lang="ko">
+  <meta charset="utf-8" />
+  <style>
+    @font-face {
+      font-family: Myeongjo;
+      src: url(../../src/app/fonts/NanumMyeongjo-400.woff2);
+    }
+    @font-face {
+      font-family: Pretendard;
+      src: url(../../src/app/fonts/PretendardVariable.woff2);
+      font-weight: 45 920;
+    }
+    body {
+      position: relative;
+      width: 1200px;
+      height: 630px;
+      margin: 0;
+      overflow: hidden;
+      background: #fff;
+      color: #26231e;
+      font-family: Myeongjo;
+    }
+    h1 {
+      position: absolute;
+      top: 176px;
+      left: 64px;
+      margin: 0;
+      font-size: 72px;
+      font-weight: 400;
+      line-height: 1;
+      letter-spacing: -0.02em;
+    }
+    p {
+      position: absolute;
+      top: 270px;
+      left: 68px;
+      margin: 0;
+      font-size: 26px;
+      color: #555047;
+    }
+    .tank {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 1200px;
+      height: 200px;
+      object-fit: cover;
+      object-position: 50% 0;
+    }
+    .water {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 1200px;
+      height: 160px;
+      background: linear-gradient(#cf8159, #b8481a 85%);
+      mix-blend-mode: multiply;
+    }
+    .thread {
+      position: absolute;
+      top: 0;
+      width: 84px;
+      filter: drop-shadow(0 1px 1px rgb(70 58 36 / 0.16))
+        drop-shadow(0 8px 10px rgb(70 58 36 / 0.13));
+    }
+    .thread i {
+      display: block;
+      width: 3px;
+      margin: 0 auto -18px;
+      position: relative;
+      z-index: 1;
+      background: repeating-linear-gradient(
+        -58deg,
+        #cfc8b8 0 2px,
+        #f0ebdf 2px 4.4px
+      );
+    }
+    .thread b {
+      display: flex;
+      align-items: center;
+      width: 84px;
+      height: 218px;
+      padding-top: 24px;
+      box-sizing: border-box;
+      justify-content: center;
+      background: #fffdf8;
+      clip-path: polygon(
+        19px 0,
+        65px 0,
+        84px 19px,
+        84px 100%,
+        0 100%,
+        0 19px
+      );
+      font-size: 29px;
+      font-weight: 400;
+      line-height: 1;
+      writing-mode: vertical-rl;
+    }
+    .thread img {
+      display: block;
+      width: 78px;
+      margin: 22px auto 0;
+    }
+  </style>
+  <img class="tank" src="../../public/sample/tank.webp" alt="" />
+  <h1>Quiet Kettle</h1>
+  <p>이름표를 당기면 차가 우러나요</p>
+  <div class="thread" style="left: 640px"><i style="height: 120px"></i><b>우전</b></div>
+  <div class="thread" style="left: 770px"><i style="height: 238px"></i><b>홍차</b><img src="../../public/sample/bag.webp" alt="" /></div>
+  <div class="thread" style="left: 900px"><i style="height: 66px"></i><b>히비스커스</b></div>
+  <div class="thread" style="left: 1030px"><i style="height: 168px"></i><b>맑은 우롱</b></div>
+  <div class="water"></div>
+</html>

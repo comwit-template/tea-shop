@@ -22,37 +22,38 @@ async function _find(): Promise<StorefrontView> {
     const content = raw
       ? storefrontSchema.parse(JSON.parse(raw))
       : emptyStorefront();
+    // 지우거나 숨긴 상품은 빼고, 적힌 순서를 지킨다.
+    const findShown = async (ids: string[]) =>
+      (
+        await Promise.all(
+          [...new Set(ids)].map(async (id) => {
+            try {
+              return presentProduct(await catalogRepository.findById(id, true));
+            } catch (error) {
+              if (error instanceof CommerceError && error.code === "NOT_FOUND")
+                return null;
+              throw error;
+            }
+          }),
+        )
+      ).filter((product) => product !== null);
     const collections = await Promise.all(
       content.collections.map(async (section) => ({
         title: section.title,
         image: section.image,
-        products: (
-          await Promise.all(
-            [...new Set(section.productIds)].map(async (id) => {
-              try {
-                return presentProduct(
-                  await catalogRepository.findById(id, true),
-                );
-              } catch (error) {
-                if (
-                  error instanceof CommerceError &&
-                  error.code === "NOT_FOUND"
-                )
-                  return null;
-                throw error;
-              }
-            }),
-          )
-        ).filter((product) => product !== null),
+        products: await findShown(section.productIds),
       })),
+    );
+    const { productIds, ...stage } = content.stage;
+    const categories = (await catalogRepository.findCategories()).map(
+      presentCategory,
     );
     return {
       name: config.SHOP_NAME,
       banners: content.banners.filter((banner) => banner.enabled),
       collections: collections.filter((section) => section.products.length > 0),
-      categories: (await catalogRepository.findCategories()).map(
-        presentCategory,
-      ),
+      categories,
+      stage: { ...stage, products: await findShown(productIds) },
     };
   });
 }

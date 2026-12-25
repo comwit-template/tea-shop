@@ -140,7 +140,7 @@ export function ProductsContent() {
             ) : null}
             <ImageField
               label={categoryImage ? "사진 바꾸기" : "사진"}
-              helperText="홈의 카테고리 메뉴에 나옵니다. 비우면 이름만 나옵니다."
+              helperText="홈의 카테고리 이름 앞에 작게 나옵니다. 비우면 이름만 나옵니다."
               onImage={setCategoryImage}
             />
             {catalog.error ? (

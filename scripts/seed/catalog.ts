@@ -19,6 +19,9 @@ export function samplePhotos(): Record<string, string> {
     ...categories.flatMap((category) => category.image ?? []),
     ...home.banners.map((banner) => banner.image),
     ...home.collections.flatMap((section) => section.image ?? []),
+    ...[home.stage.image, home.stage.mobileImage, home.stage.bag].filter(
+      (image) => !!image,
+    ),
   ];
   return Object.fromEntries(images.map(({ url }) => [url, "public" + url]));
 }
@@ -130,6 +133,14 @@ export async function seedCatalog(photos: Record<string, ImageAsset>) {
         ...(image ? { image: uploaded(image) } : {}),
         productIds: products.flatMap((p) => productIds.get(p.slug) ?? []),
       })),
+      stage: {
+        productIds: home.stage.products.flatMap(
+          (p) => productIds.get(p.slug) ?? [],
+        ),
+        image: home.stage.image && uploaded(home.stage.image),
+        mobileImage: home.stage.mobileImage && uploaded(home.stage.mobileImage),
+        bag: home.stage.bag && uploaded(home.stage.bag),
+      },
     });
   return { added, homeKept };
 }

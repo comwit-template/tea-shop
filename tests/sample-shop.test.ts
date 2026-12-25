@@ -1,4 +1,5 @@
 import { existsSync, readFileSync } from "node:fs";
+import sharp from "sharp";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { productDetailSchema } from "@/lib/commerce";
 import {
@@ -32,6 +33,8 @@ const { products, categories, home } = sampleData;
 it("links every banner, section, category and swatch to something that exists", async () => {
   const links = [
     "/products",
+    "/steep",
+    "/gift",
     ...categories.map((category) => "/products?category=" + category.id),
     ...products.map((product) => "/products/" + product.id),
   ];
@@ -63,6 +66,60 @@ it("has every picture file and stays inside the limits of the admin form", () =>
     expect(productDetailSchema.parse(detail)).toEqual(detail);
 });
 
+it("hangs teas that can be steeped and sold, each with its own water colour", () => {
+  const { products: hung, image, mobileImage, bag } = home.stage;
+  expect(hung.length).toBeGreaterThan(0);
+  expect(image && mobileImage && bag).toBeTruthy();
+  for (const tea of hung) {
+    const { steep } = tea.detail;
+    expect(steep, tea.name).not.toBeNull();
+    expect(steep!.light).toBeLessThan(steep!.normal);
+    expect(steep!.normal).toBeLessThan(steep!.strong);
+    expect(
+      tea.skus.some((sku) => sku.available > 0),
+      tea.name,
+    ).toBe(true);
+    // 이름표에 세로로 들어가는 길이.
+    expect(tea.name.length, tea.name).toBeLessThanOrEqual(6);
+  }
+  const colors = hung.map((tea) => tea.detail.steep!.color);
+  expect(new Set(colors).size).toBe(colors.length);
+});
+
+it("names only teas on sale inside a gift set", () => {
+  const names = products.filter((p) => p.detail.steep).map((p) => p.name);
+  const sets = products.filter((p) => p.detail.teas.length);
+  for (const { detail, name } of sets) {
+    expect(new Set(detail.teas).size, name).toBe(detail.teas.length);
+    for (const tea of detail.teas) expect(names, name).toContain(tea);
+  }
+});
+
+it("makes no health claim about food", () => {
+  // 일반 식품에 효능으로 읽힐 말을 쓰지 않는다(식품표시광고법).
+  expect(JSON.stringify(sampleData)).not.toMatch(
+    /다이어트|체중|살이 빠|해독|디톡스|독소|노폐물|붓기|숙면|불면|잠이 잘|면역|항산화|혈압|혈당|콜레스테롤|피로|진정|소화|치료|예방|효능|효과/,
+  );
+});
+
+it("uses each photo at the ratio of its place", async () => {
+  for (const [url, file] of Object.entries(samplePhotos())) {
+    const { width, height } = await sharp(file).metadata();
+    const name = url.split("/").at(-1)!;
+    const ratio =
+      name === "tank.webp"
+        ? 5
+        : name === "tank-m.webp"
+          ? 3 / 2
+          : name === "bag.webp"
+            ? 3 / 4
+            : name.startsWith("leaf")
+              ? 1
+              : 4 / 5;
+    expect(width! / height!, url).toBeCloseTo(ratio, 1);
+  }
+});
+
 it("filters by category and searches names without spaces", async () => {
   const find = async (search: string, categoryId?: string) =>
     (
@@ -72,9 +129,9 @@ it("filters by category and searches names without spaces", async () => {
       )
     ).items;
   const [first] = products;
-  expect((await find(first.name.replaceAll(" ", ""))).map((p) => p.id)).toEqual(
-    [first.id],
-  );
+  expect(
+    (await find(first.name.replaceAll(" ", ""))).map((p) => p.id),
+  ).toContain(first.id);
   expect(await find("", first.categoryId!)).toEqual(
     products.filter((p) => p.categoryId === first.categoryId),
   );

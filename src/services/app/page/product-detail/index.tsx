@@ -1,9 +1,12 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { Suspense, useRef, useState } from "react";
 import { keepPreviousKey } from "@/lib/state";
 import { useCatalog } from "@/services/app/state/catalog";
 import { useMobile } from "@comwit/ui";
+import { ShopFooter } from "@/services/app/_components/shop-footer";
+import { TeaTags } from "@/services/app/_components/tea-tags";
+import { ProductSteep } from "./product-steep";
 import { Purchase } from "./purchase";
 import { Story } from "./story";
 import { ProductNotFound } from "./not-found";
@@ -18,8 +21,7 @@ export { ProductNotFound } from "./not-found";
 //   - 목록에서 소프트 내비: detail 모델의 `seed` 가 list 캐시의 항목을 찾아 바로 그린다(`isPartial: true`, 스켈레톤 없음).
 //     커밋 뒤 백그라운드로 전체 상세를 다시 받아 최신 재고로 올라간다.
 //   - 목록 캐시가 없는 소프트 내비(장바구니 → 상품): 클라에서 기다리는 동안 스켈레톤.
-// 상세에만 있는 데이터(관련 상품·리뷰 등)는 별도 query 를 자식 컴포넌트의 자기 Suspense 경계 안에서 `.suspend()` 한다
-// (섹션 뼈대 fallback) — 상세 본문 선택자에는 detail 만 `.suspend()` 한다.
+// 수조 사진과 선물에 든 차는 다른 조회가 필요해 ProductSteep 과 TeaTags 가 자기 Suspense 경계 안에서 따로 읽는다.
 export default function ProductDetail({
   productId,
 }: {
@@ -62,32 +64,50 @@ export default function ProductDetail({
   const images = product.images.toSorted(
     (a, b) => Number(b.url === chosen) - Number(a.url === chosen),
   );
+  const { label, steep, teas } = product.detail;
   return (
-    <main
-      aria-busy={catalog.detail.isPartial}
-      className="shop-detail"
-      data-mobile={isMobile || undefined}
-    >
-      <div className="shop-gallery" ref={gallery}>
-        {images.map((image, index) => (
-          <img
-            key={image.url}
-            src={image.url}
-            width={image.width}
-            height={image.height}
-            alt={`${product.name} ${index + 1}`}
-            loading={index === 0 ? "eager" : "lazy"}
-          />
-        ))}
-      </div>
-      <section className="shop-product-info">
-        <h1>{product.name}</h1>
-        <p className="shop-price">{product.priceLabel}</p>
-        <p className="shop-description">{product.description}</p>
-        {!isMobile && purchase}
-      </section>
-      <Story detail={product.detail} />
-      {isMobile && purchase}
-    </main>
+    <>
+      <main
+        aria-busy={catalog.detail.isPartial}
+        className="shop-detail"
+        data-mobile={isMobile || undefined}
+      >
+        <div className="shop-gallery" ref={gallery}>
+          {images.map((image, index) => (
+            <img
+              key={image.url}
+              src={image.url}
+              width={image.width}
+              height={image.height}
+              alt={`${product.name} ${index + 1}`}
+              loading={index === 0 ? "eager" : "lazy"}
+            />
+          ))}
+        </div>
+        <section className="shop-product-info">
+          <h1>{product.name}</h1>
+          {label && (
+            <p className="qk-label" lang="en">
+              {label}
+            </p>
+          )}
+          <p className="shop-description">{product.description}</p>
+          {teas.length > 0 && (
+            <Suspense>
+              <TeaTags names={teas} label="든 차" />
+            </Suspense>
+          )}
+          {!isMobile && purchase}
+        </section>
+        {steep && (
+          <Suspense>
+            <ProductSteep product={product} />
+          </Suspense>
+        )}
+        <Story detail={product.detail} />
+        {isMobile && purchase}
+      </main>
+      {!isMobile && <ShopFooter />}
+    </>
   );
 }

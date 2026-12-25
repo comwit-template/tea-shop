@@ -15,6 +15,16 @@ export const storefrontHref = z
     (value) => /^\/(?!\/)/.test(value) && !/[\\\u0000-\u0020]/.test(value),
     "쇼핑몰 내부 주소를 입력해주세요.",
   );
+const stageSchema = z.object({
+  /** 실에 매달 차. 적힌 순서대로 왼쪽부터 걸린다. 비우면 우리는 방법이 있는 상품이 모두 걸린다. */
+  productIds: z.array(entityId).max(24).default([]),
+  /** 맑은 물이 담긴 빈 수조. PC 5:1, 휴대폰 3:2. 물 위에 차의 색을 화면에서 입힌다. */
+  image: imageSchema.optional(),
+  mobileImage: imageSchema.optional(),
+  /** 바탕을 지운 티백 한 장(3:4). 모든 차가 같이 쓴다. */
+  bag: imageSchema.optional(),
+});
+const emptyStage = () => stageSchema.parse({});
 export const storefrontSchema = z.object({
   banners: z
     .array(
@@ -23,14 +33,9 @@ export const storefrontSchema = z.object({
         alt: z.string().trim().min(1).max(160),
         href: storefrontHref,
         enabled: z.boolean(),
-        /** 사진 위에 얹는 문구. 제목을 비우면 사진만 나온다(글자가 들어간 사진). */
+        /** 사진 아래에 놓는 문구. 비우면 사진만 나온다. */
         title: z.string().trim().max(60).optional(),
         text: z.string().trim().max(120).optional(),
-        /** 사진 배경색. 문구 자리의 바탕을 여기에 맞춘다. */
-        color: z
-          .string()
-          .regex(/^#[0-9a-f]{6}$/i)
-          .optional(),
       }),
     )
     .max(12)
@@ -46,6 +51,8 @@ export const storefrontSchema = z.object({
     )
     .max(24)
     .default([]),
+  /** 첫 화면과 우리기 화면의 실과 수조. */
+  stage: stageSchema.default(emptyStage),
 });
 export type StorefrontInput = z.infer<typeof storefrontSchema>;
 export type StorefrontView = {
@@ -57,8 +64,12 @@ export type StorefrontView = {
     products: ProductView[];
   }[];
   categories: CategoryView[];
+  stage: Omit<StorefrontInput["stage"], "productIds"> & {
+    products: ProductView[];
+  };
 };
 export const emptyStorefront = (): StorefrontInput => ({
   banners: [],
   collections: [],
+  stage: emptyStage(),
 });

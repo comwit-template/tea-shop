@@ -6,9 +6,11 @@ import { Input } from "@/lib/components/ui/input";
 import { Textarea } from "@/lib/components/ui/textarea";
 import { TextField } from "@/lib/components/ui/text-field";
 import type { ProductDetail, ProductInput } from "@/lib/commerce";
+import { brewColor, STRENGTH_DEPTH } from "@/lib/steep";
 import { ImageField } from "@/services/admin/_components";
 
 type Table = ProductDetail["table"];
+type Steep = NonNullable<ProductDetail["steep"]>;
 const tableToText = ({ columns, rows }: Table) =>
   [columns, ...rows]
     .filter((row) => row.length)
@@ -33,7 +35,18 @@ function swap<T>(items: T[], index: number, other: number) {
   return next;
 }
 
-/** 상세페이지 본문: 큰 사진과 글, 옵션별 사진, 상품 정보, 표, 안내. 비운 칸은 화면에 나오지 않는다. */
+/** 물을 처음 적을 때의 값. */
+const NEW_STEEP: Steep = {
+  temperature: 90,
+  light: 60,
+  normal: 120,
+  strong: 180,
+  color: "#d9b25a",
+  water: "물 200ml",
+  amount: "티백 1개",
+};
+
+/** 상세페이지 본문: 영어 이름, 우리는 방법과 물색, 잎, 맛, 카페인, 선물에 든 차, 큰 사진과 글, 상품 정보, 표, 안내. 비운 칸은 화면에 나오지 않는다. */
 export function DetailEditor({
   draft,
   onChange,
@@ -42,7 +55,9 @@ export function DetailEditor({
   onChange(draft: ProductInput): void;
 }) {
   const { scenes, swatches, facts, table, notice } = draft.detail;
+  const { label, steep, leaf, tastes, caffeine, teas } = draft.detail;
   const [tableText, setTableText] = useState(() => tableToText(table));
+  const [teaText, setTeaText] = useState(() => teas.join(", "));
   const update = (patch: Partial<ProductDetail>) =>
     onChange({ ...draft, detail: { ...draft.detail, ...patch } });
   const optionValues = [
@@ -53,6 +68,132 @@ export function DetailEditor({
 
   return (
     <div className="space-y-8">
+      <TextField
+        label="영어 이름"
+        helperText="상세에서 상품명 아래에 작게 나옵니다."
+      >
+        <Input
+          value={label}
+          maxLength={30}
+          placeholder="light oolong"
+          onChange={(event) => update({ label: event.target.value })}
+        />
+      </TextField>
+
+      <Group title="우리는 방법">
+        {steep ? (
+          <SteepFields
+            steep={steep}
+            onChange={(patch) => update({ steep: { ...steep, ...patch } })}
+            onRemove={() => update({ steep: null })}
+          />
+        ) : (
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => update({ steep: NEW_STEEP })}
+          >
+            물 온도와 시간 적기
+          </Button>
+        )}
+        <p className="text-body-sm text-muted-foreground">
+          적어 두면 첫 화면의 실에 걸 수 있고, 당기면 이 시간과 물색으로
+          우러납니다. 다구나 선물처럼 우리지 않는 상품은 비워 두세요.
+        </p>
+      </Group>
+
+      <TextField label="마른 잎" helperText="생김새를 한두 문장으로 적습니다.">
+        <Textarea
+          rows={2}
+          maxLength={200}
+          value={leaf}
+          onChange={(event) => update({ leaf: event.target.value })}
+        />
+      </TextField>
+
+      <Group title="맛">
+        {tastes.map((item, index) => (
+          <div key={index} className="grid grid-cols-[1fr_2fr_auto] gap-3">
+            <Input
+              aria-label={`맛 ${index + 1} 이름`}
+              placeholder="향"
+              maxLength={20}
+              value={item.name}
+              onChange={(event) =>
+                update({
+                  tastes: replace(tastes, index, { name: event.target.value }),
+                })
+              }
+              required
+            />
+            <Input
+              aria-label={`맛 ${index + 1} 설명`}
+              placeholder="한 문장"
+              maxLength={120}
+              value={item.text}
+              onChange={(event) =>
+                update({
+                  tastes: replace(tastes, index, { text: event.target.value }),
+                })
+              }
+            />
+            <IconButton
+              label={`맛 ${index + 1} 제거`}
+              onClick={() => update({ tastes: without(tastes, index) })}
+            >
+              <Trash2 />
+            </IconButton>
+          </div>
+        ))}
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          disabled={tastes.length >= 6}
+          onClick={() =>
+            update({ tastes: [...tastes, { name: "", text: "" }] })
+          }
+        >
+          맛 추가
+        </Button>
+        <p className="text-body-sm text-muted-foreground">
+          다이어트, 해독, 숙면, 면역처럼 효능으로 읽히는 말은 일반 식품에 쓸 수
+          없습니다(식품표시광고법). 맛과 향만 적어 주세요.
+        </p>
+      </Group>
+
+      <TextField
+        label="카페인"
+        helperText="한 잔에 든 양을 시험 성적서대로 적습니다. 비우면 나오지 않습니다."
+      >
+        <Input
+          value={caffeine}
+          maxLength={120}
+          onChange={(event) => update({ caffeine: event.target.value })}
+        />
+      </TextField>
+
+      <TextField
+        label="묶음에 든 차"
+        helperText="선물 묶음에만 적습니다. 쉼표로 나누고, 파는 차와 이름이 같으면 그 차로 이어집니다."
+      >
+        <Input
+          value={teaText}
+          placeholder="세작, 맑은 우롱, 홍차"
+          onChange={(event) => {
+            setTeaText(event.target.value);
+            update({
+              teas: event.target.value
+                .split(",")
+                .map((name) => name.trim())
+                .filter(Boolean)
+                .slice(0, 24),
+            });
+          }}
+        />
+      </TextField>
+
       <Group title="큰 사진과 글">
         {scenes.map((scene, index) => (
           <div key={scene.image.url + index} className="flex gap-4">
@@ -160,8 +301,7 @@ export function DetailEditor({
                 onClick={() =>
                   update({
                     swatches: replace(swatches, index, {
-                      image:
-                        swatch.image === image.url ? undefined : image.url,
+                      image: swatch.image === image.url ? undefined : image.url,
                     }),
                   })
                 }
@@ -206,7 +346,7 @@ export function DetailEditor({
           <div key={index} className="grid grid-cols-[1fr_2fr_auto] gap-3">
             <Input
               aria-label={`정보 ${index + 1} 이름`}
-              placeholder="소재"
+              placeholder="원재료와 원산지"
               maxLength={30}
               value={fact.name}
               onChange={(event) =>
@@ -218,7 +358,7 @@ export function DetailEditor({
             />
             <Input
               aria-label={`정보 ${index + 1} 내용`}
-              placeholder="면 100%"
+              placeholder="포장에 적힌 그대로"
               maxLength={200}
               value={fact.value}
               onChange={(event) =>
@@ -250,7 +390,7 @@ export function DetailEditor({
       <Group title="표">
         <TextField label="표 제목">
           <Input
-            placeholder="크기"
+            placeholder="다시 우릴 때"
             maxLength={40}
             value={table.title}
             onChange={(event) =>
@@ -264,11 +404,13 @@ export function DetailEditor({
         >
           <Textarea
             rows={5}
-            placeholder={"구분, 가로, 세로\n작은 것, 20cm, 30cm"}
+            placeholder={"우리는 차례, 시간\n첫 번째, 2분\n두 번째, 1분"}
             value={tableText}
             onChange={(event) => {
               setTableText(event.target.value);
-              update({ table: { ...table, ...textToTable(event.target.value) } });
+              update({
+                table: { ...table, ...textToTable(event.target.value) },
+              });
             }}
           />
         </TextField>
@@ -291,6 +433,100 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
       <h3 className="text-title-md">{title}</h3>
       {children}
     </section>
+  );
+}
+
+const TIMES = [
+  ["light", "옅게"],
+  ["normal", "보통"],
+  ["strong", "진하게"],
+] as const;
+
+function SteepFields({
+  steep,
+  onChange,
+  onRemove,
+}: {
+  steep: Steep;
+  onChange(patch: Partial<Steep>): void;
+  onRemove(): void;
+}) {
+  return (
+    <div className="space-y-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <TextField label="물 온도(도)">
+          <Input
+            type="number"
+            min={4}
+            max={100}
+            required
+            value={steep.temperature}
+            onChange={(event) =>
+              onChange({ temperature: Number(event.target.value) })
+            }
+          />
+        </TextField>
+        {TIMES.map(([key, name]) => (
+          <TextField key={key} label={`${name}(초)`}>
+            <Input
+              type="number"
+              min={5}
+              max={3600}
+              required
+              value={steep[key]}
+              onChange={(event) =>
+                onChange({ [key]: Number(event.target.value) })
+              }
+            />
+          </TextField>
+        ))}
+      </div>
+      <div className="flex flex-wrap items-center gap-4">
+        <Input
+          bare
+          type="color"
+          aria-label="물색"
+          className="size-9 cursor-pointer rounded-control"
+          value={steep.color}
+          onChange={(event) => onChange({ color: event.target.value })}
+        />
+        {TIMES.map(([key, name]) => (
+          <span key={key} className="flex items-center gap-2 text-body-sm">
+            <i
+              aria-hidden="true"
+              className="size-9 rounded-control"
+              style={{
+                background: `rgb(${brewColor(steep.color, STRENGTH_DEPTH[key]).join(" ")})`,
+              }}
+            />
+            {name}
+          </span>
+        ))}
+      </div>
+      <p className="text-body-sm text-muted-foreground">
+        보통으로 다 우려 흰 잔에 따른 물색을 고르세요. 옅게와 진하게는 저절로
+        정해집니다.
+      </p>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <TextField label="물의 양">
+          <Input
+            maxLength={40}
+            value={steep.water}
+            onChange={(event) => onChange({ water: event.target.value })}
+          />
+        </TextField>
+        <TextField label="차의 양">
+          <Input
+            maxLength={40}
+            value={steep.amount}
+            onChange={(event) => onChange({ amount: event.target.value })}
+          />
+        </TextField>
+      </div>
+      <Button type="button" size="sm" variant="ghost" onClick={onRemove}>
+        우리는 방법 지우기
+      </Button>
+    </div>
   );
 }
 
