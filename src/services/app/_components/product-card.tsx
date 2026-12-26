@@ -3,7 +3,6 @@
 import Link from "next/link";
 import type { ProductView } from "@/lib/commerce";
 import { Skeleton } from "@/lib/components/ui/skeleton";
-import { buyableSku } from "@/lib/shopping";
 import { minuteLabel } from "@/lib/steep";
 import { Shot } from "./shot";
 
@@ -20,12 +19,25 @@ export function ProductCard({
   eager?: boolean;
 }) {
   const { steep, teas } = product.detail;
-  const sku = buyableSku(product);
+  const options = product.skus.filter((sku) => sku.active);
   return (
     <Link href={`/products/${product.id}`} className="qk-card">
       <Shot image={product.images[0]} eager={eager} />
       <b>{product.name}</b>
-      <span>{sku ? sku.priceLabel : "품절"}</span>
+      {options.length > 0 && options.length <= 2 ? (
+        options.map((sku) => (
+          <span key={sku.id} className="qk-pack-price">
+            {sku.options.length > 0 && <em>{sku.optionLabel}</em>}{" "}
+            <em>{sku.available ? sku.priceLabel : "품절"}</em>
+          </span>
+        ))
+      ) : (
+        <span>
+          {options.some((sku) => sku.available > 0)
+            ? product.priceLabel
+            : "품절"}
+        </span>
+      )}
       {steep && (
         <small>
           {steep.temperature}도, {minuteLabel(steep.normal)}

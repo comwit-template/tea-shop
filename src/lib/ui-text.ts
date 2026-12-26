@@ -208,7 +208,7 @@ export const storefrontText = {
   steep: "우리기",
   gift: "선물",
   cart: "장바구니",
-  sampleOrder: "견본 상점이라 실제로 주문되거나 결제되지 않아요.",
+  sampleOrder: "견본 주문은 이 브라우저에만 저장합니다. 매장으로 전송하지 않으며 결제와 배송도 없습니다.",
   pages: {
     home: "홈",
     products: "차",
@@ -224,5 +224,5 @@ export const storefrontText = {
     orders: "주문 내역",
     "order-detail": "주문 상세",
   },
-  empty: "맞는 차가 없어요.",
+  empty: "조건에 맞는 차가 없습니다.",
 } as const;

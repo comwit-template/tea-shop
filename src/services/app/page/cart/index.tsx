@@ -80,7 +80,9 @@ function CartItems({ userId }: { userId: string }) {
                 </h2>
                 <p>{item.optionLabel}</p>
                 {!item.purchasable && (
-                  <p className="text-destructive">품절 또는 구매 불가</p>
+                  <p className="text-destructive">
+                    주문할 수 없는 상품입니다. 수량을 줄이거나 상품을 빼 주세요.
+                  </p>
                 )}
                 <Stepper
                   label={item.name}
@@ -123,11 +125,11 @@ function CartItems({ userId }: { userId: string }) {
         </dl>
         {state.busy || cart.items.some((item) => !item.purchasable) ? (
           <Button size="lg" disabled>
-            주문하기
+            주문서 작성
           </Button>
         ) : (
           <Button size="lg" asChild>
-            <Link href="/checkout">주문하기</Link>
+            <Link href="/checkout">주문서 작성</Link>
           </Button>
         )}
       </div>

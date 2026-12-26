@@ -19,7 +19,7 @@ export default function Account() {
         <h1 className="shop-page-title">내 계정</h1>
         {user.me ? (
           <div className="space-y-6">
-            <p>{user.me.name}</p>
+            {!sampleShop && <p>{user.me.name}</p>}
             <ul className="qk-links">
               <li>
                 <Link href="/account/orders">
@@ -36,16 +36,18 @@ export default function Account() {
                   {text.pages.steep} <ChevronRight />
                 </Link>
               </li>
-              <li>
-                <a href={`mailto:${shopInfo.email}`}>
-                  고객센터 <small>{shopInfo.email}</small>
-                </a>
-              </li>
+              {shopInfo.email && (
+                <li>
+                  <a href={`mailto:${shopInfo.email}`}>
+                    고객센터 <small>{shopInfo.email}</small>
+                  </a>
+                </li>
+              )}
             </ul>
             {sampleShop ? (
               <p className="text-body-sm text-soft-foreground">
-                견본 상점이라 로그인 없이 볼 수 있어요. 주문은 이 브라우저에만
-                남아요.
+                로그인 없이 이 브라우저에서 최근 견본 주문 10건을 확인할 수
+                있습니다.
               </p>
             ) : (
               <Button

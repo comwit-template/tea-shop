@@ -42,7 +42,7 @@ export default function OrderDetail({ orderId }: { orderId: string }) {
             <div>
               <h2>{item.name}</h2>
               <p>
-                {item.optionLabel} · {item.quantity}개
+                {item.optionLabel} × {item.quantity}
               </p>
             </div>
             <strong>{formatMoney(item.unitPrice * item.quantity)}</strong>
@@ -59,15 +59,19 @@ export default function OrderDetail({ orderId }: { orderId: string }) {
           <dd>{order.shippingLabel}</dd>
         </div>
         <div>
-          <dt>총 결제금액</dt>
+          <dt>
+            {order.paymentStatus === "paid" ? "총 결제 금액" : "총 주문 금액"}
+          </dt>
           <dd>{order.totalLabel}</dd>
         </div>
-        <div>
-          <dt>배송지</dt>
-          <dd>
-            {order.address.address} {order.address.detail}
-          </dd>
-        </div>
+        {order.status !== "sample" && (
+          <div>
+            <dt>배송지</dt>
+            <dd>
+              {order.address.address} {order.address.detail}
+            </dd>
+          </div>
+        )}
         {order.shipment && (
           <div>
             <dt>배송 조회</dt>

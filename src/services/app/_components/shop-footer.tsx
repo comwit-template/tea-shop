@@ -13,18 +13,41 @@ export function ShopFooter() {
         <Link href="/gift">{text.gift}</Link>
         <Link href="/account/orders">{text.pages.orders}</Link>
       </nav>
-      <p>
-        <a href={`mailto:${shopInfo.email}`}>{shopInfo.email}</a>
-        <br />
-        {[shopInfo.phone, shopInfo.hours].filter(Boolean).join(" · ")}
-      </p>
-      <p>
-        {shopInfo.company} · 대표 {shopInfo.owner}
-        <br />
-        사업자등록번호 {shopInfo.businessNumber}
-        <br />
-        통신판매업 {shopInfo.mailOrderNumber} · {shopInfo.address}
-      </p>
+      {(shopInfo.email || shopInfo.phone || shopInfo.hours) && (
+        <p>
+          {shopInfo.email && (
+            <a href={`mailto:${shopInfo.email}`}>
+              {shopInfo.email}
+              <br />
+            </a>
+          )}
+          {[shopInfo.phone, shopInfo.hours].filter(Boolean).join(" · ")}
+        </p>
+      )}
+      {(shopInfo.owner ||
+        shopInfo.businessNumber ||
+        shopInfo.mailOrderNumber ||
+        shopInfo.address) && (
+        <p>
+          {[shopInfo.company, shopInfo.owner && `대표 ${shopInfo.owner}`]
+            .filter(Boolean)
+            .join(" · ")}
+          {shopInfo.businessNumber && (
+            <>
+              <br />
+              사업자등록번호 {shopInfo.businessNumber}
+            </>
+          )}
+          <br />
+          {[
+            shopInfo.mailOrderNumber &&
+              `통신판매업 ${shopInfo.mailOrderNumber}`,
+            shopInfo.address,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+        </p>
+      )}
     </footer>
   );
 }

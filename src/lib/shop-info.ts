@@ -5,16 +5,16 @@ export const shopInfo = {
   wordmark: "Quiet Kettle",
   /** 검색 결과와 공유 미리보기에 나오는 한 문장. */
   description:
-    "이름표를 당기면 차가 우러나요. 물 온도와 시간이 적힌 열두 가지 잎차와 티백.",
+    "열두 가지 차의 맛과 향, 티백과 잎차의 가격을 비교하고 원하는 진하기에 맞춰 우려 보세요.",
   company: "콰이어트케틀",
-  owner: "홍길동",
-  businessNumber: "000-00-00000",
-  mailOrderNumber: "0000-지역-0000",
-  address: "가게 주소",
+  owner: "",
+  businessNumber: "",
+  mailOrderNumber: "",
+  address: "",
   /** 하단에 나온다. 비우면 나오지 않는다. */
-  hours: "평일 10:00–17:00",
+  hours: "",
   /** 배송 안내. 상품 상세의 구매 버튼 아래에 나온다. 비우면 나오지 않는다. */
-  delivery: "출고일과 배송비를 적어 주세요",
-  phone: "010-0000-0000",
-  email: "hello@example.com",
+  delivery: "",
+  phone: "",
+  email: "",
 } as const;

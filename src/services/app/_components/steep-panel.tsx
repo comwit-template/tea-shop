@@ -1,7 +1,6 @@
 "use client";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
-import { formatMoney } from "@/lib/commerce";
 import { Alert } from "@/lib/components/ui/alert";
 import { Button } from "@/lib/components/ui/button";
 import { buyableSku } from "@/lib/shopping";
@@ -48,7 +47,7 @@ export function SteepPanel({
     <div className="qk-panel" data-idle={shown ? undefined : true}>
       {children}
       {shown ? (
-        <div className="qk-brew">
+        <div className={only ? "qk-brew" : "qk-brew qk-choice"}>
           <h2>
             {only ? (
               "우리기"
@@ -59,6 +58,7 @@ export function SteepPanel({
           <p className="qk-clock" role="timer" data-done={done || undefined}>
             {done ? "다 우렸어요" : clockLabel(total - elapsed)}
           </p>
+          {tea && !only && <QuickAdd key={tea.id} tea={tea} />}
           <p className="qk-method">
             {done
               ? "티백을 건져 주세요"
@@ -86,17 +86,14 @@ export function SteepPanel({
           </div>
           <div className="qk-do">
             {tea ? (
-              <>
-                {!only && <QuickAdd key={tea.id} tea={tea} />}
-                <Button
-                  size={only ? "lg" : undefined}
-                  variant={only ? "outline" : "plain"}
-                  className={only ? undefined : "qk-text-button"}
-                  onClick={() => actions.lift()}
-                >
-                  건지기
-                </Button>
-              </>
+              <Button
+                size={only ? "lg" : undefined}
+                variant={only ? "outline" : "plain"}
+                className={only ? undefined : "qk-text-button"}
+                onClick={() => actions.lift()}
+              >
+                건지기
+              </Button>
             ) : (
               <Button size="lg" onClick={() => onDip(shown)}>
                 물에 담그기
@@ -106,7 +103,11 @@ export function SteepPanel({
           {tools}
         </div>
       ) : (
-        <p className="qk-hint">이름표를 당기면 차가 우러나요.</p>
+        <p className="qk-hint">
+          {tools
+            ? "이름표를 당기면 타이머가 시작됩니다."
+            : "이름표를 당겨 맛과 향, 포장별 가격을 비교해 보세요."}
+        </p>
       )}
       <p className="sr-only" role="status">
         {done && tea ? `${tea.name}, 다 우렸어요. 티백을 건져 주세요.` : ""}
@@ -122,16 +123,47 @@ function QuickAdd({ tea }: { tea: Tea }) {
     actions: s.actions,
   }));
   const me = useUser((s) => s.me.data);
-  const [added, setAdded] = useState(false);
-  const sku = buyableSku(tea);
-  if (!sku) return <Button disabled>품절</Button>;
+  const [selected, setSelected] = useState(() => buyableSku(tea)?.id);
+  const [added, setAdded] = useState<string>();
+  const sku =
+    tea.skus.find(
+      (item) => item.id === selected && item.active && item.available > 0,
+    ) ?? buyableSku(tea);
+  const note = tea.detail.tastes
+    .slice(0, 2)
+    .map(({ text }) => text)
+    .join(" · ");
   return (
-    <>
-      {!me ? (
+    <div className="qk-picker">
+      {note && <p>{note}</p>}
+      <div
+        className="qk-packs"
+        role="group"
+        aria-label={sku?.options[0]?.name ?? "상품 옵션"}
+      >
+        {tea.skus
+          .filter((item) => item.active)
+          .map((item) => (
+            <Button
+              key={item.id}
+              size="none"
+              variant="plain"
+              aria-pressed={item.id === sku?.id}
+              disabled={cart.busy || item.available < 1}
+              onClick={() => setSelected(item.id)}
+            >
+              {item.optionLabel}
+              <span>{item.available > 0 ? item.priceLabel : "품절"}</span>
+            </Button>
+          ))}
+      </div>
+      {!sku ? (
+        <Button disabled>품절</Button>
+      ) : !me ? (
         <Button size="lg" asChild>
           <Link href="/login">로그인하고 담기</Link>
         </Button>
-      ) : added ? (
+      ) : added === sku.id ? (
         <Button size="lg" asChild>
           <Link href="/cart">장바구니 보기</Link>
         </Button>
@@ -139,14 +171,15 @@ function QuickAdd({ tea }: { tea: Tea }) {
         <Button
           size="lg"
           disabled={cart.busy}
-          aria-label={`${tea.name} ${sku.optionLabel} ${formatMoney(sku.price)} 담기`}
-          onClick={async () => setAdded(await cart.actions.add(sku.id, 1))}
+          aria-label={`${tea.name} ${sku.optionLabel} 장바구니에 담기`}
+          onClick={async () => {
+            if (await cart.actions.add(sku.id, 1)) setAdded(sku.id);
+          }}
         >
-          {formatMoney(sku.price)} 담기
+          {sku.optionLabel} 장바구니에 담기
         </Button>
       )}
-      <small className="qk-sku">{added ? "담았어요" : sku.optionLabel}</small>
       {cart.error && <Alert tone="destructive">{cart.error}</Alert>}
-    </>
+    </div>
   );
 }

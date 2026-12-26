@@ -3,6 +3,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { formatMoney, type ProductView, type SkuView } from "@/lib/commerce";
+import { FREE_SHIPPING_FROM, SHIPPING_FEE } from "@/lib/sample-shop/shipping";
+import { sampleShop } from "@/lib/shop-mode";
 import { shopInfo } from "@/lib/shop-info";
 import { buyableSku } from "@/lib/shopping";
 import { useCart } from "@/services/app/state/cart";
@@ -123,20 +125,27 @@ export function Purchase({
             disabled={blocked}
             onClick={() => void submit(false)}
           >
-            장바구니
+            담기
           </Button>
           <Button
             size="lg"
             disabled={blocked}
             onClick={() => void submit(true)}
           >
-            구매하기
+            담고 장바구니 보기
           </Button>
         </div>
       )}
       {!mobile && addedNote}
-      {shopInfo.delivery && (
-        <p className="qk-delivery">배송 · {shopInfo.delivery}</p>
+      {sampleShop ? (
+        <p className="qk-delivery">
+          배송비 {formatMoney(SHIPPING_FEE)} · 상품 금액{" "}
+          {formatMoney(FREE_SHIPPING_FROM)} 이상 무료
+        </p>
+      ) : (
+        shopInfo.delivery && (
+          <p className="qk-delivery">배송 · {shopInfo.delivery}</p>
+        )
       )}
     </div>
   );
@@ -146,7 +155,7 @@ export function Purchase({
       <div className="shop-buy-bar">
         <span>{product.priceLabel}</span>
         <Button size="lg" disabled={!canBuy} onClick={() => setOpen(true)}>
-          {canBuy ? "구매하기" : "품절"}
+          {canBuy ? "포장 선택" : "품절"}
         </Button>
       </div>
       <BottomSheet open={open} onOpenChange={setOpen}>

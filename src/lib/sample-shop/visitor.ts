@@ -5,8 +5,8 @@ import type { UserAPI } from "@/services/app/api/user";
 import { read, write } from "./browser";
 import { sampleData } from "./catalog";
 
-const SHIPPING_FEE = 3000;
-const FREE_SHIPPING_FROM = 50000;
+import { FREE_SHIPPING_FROM, SHIPPING_FEE } from "./shipping";
+
 const CART = "sample-shop:cart";
 const ORDERS = "sample-shop:orders";
 
@@ -132,7 +132,7 @@ export const sampleOrders: CustomerOrdersAPI & {
       expiresLabel: "",
       subtotalLabel: formatMoney(cart.subtotal),
       shippingFee: cart.shippingFee,
-      shippingLabel: formatMoney(cart.shippingFee),
+      shippingLabel: cart.shippingFee ? formatMoney(cart.shippingFee) : "무료",
       address: {
         name: "",
         phone: "",

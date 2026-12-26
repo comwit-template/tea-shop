@@ -34,6 +34,9 @@ export function WrapPicker({ product }: { product: ProductView }) {
               onClick={() => setSkuId(item.id)}
             >
               {item.optionLabel}
+              <small>
+                {!item.active || item.available < 1 ? "품절" : item.priceLabel}
+              </small>
             </Button>
           ))}
         </div>
@@ -55,7 +58,7 @@ export function WrapPicker({ product }: { product: ProductView }) {
             if (await cart.actions.add(skuId, 1)) setAdded(skuId);
           }}
         >
-          {formatMoney(sku.price)} 담기
+          {formatMoney(sku.price)} 장바구니에 담기
         </Button>
       )}
       {cart.error && added !== skuId && (

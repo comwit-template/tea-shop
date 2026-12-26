@@ -113,6 +113,11 @@ it("offers the steeping tea's method and price beside the tank", () => {
   steeping.current = null;
   expect(html).toContain('role="timer"');
   expect(html).toContain(`${tea.detail.steep!.temperature}도`);
-  expect(html).toContain(`${tea.skus[0].priceLabel} 담기`);
-  expect(count(html, 'aria-pressed="true"')).toBe(2);
+  const picker = html.split('class="qk-picker"')[1].split('class="qk-method"')[0];
+  for (const sku of tea.skus) {
+    expect(picker).toContain(sku.optionLabel);
+    expect(picker).toContain(sku.priceLabel);
+  }
+  expect(picker).toContain(`${tea.skus[0].optionLabel} 장바구니에 담기`);
+  expect(count(html, 'aria-pressed="true"')).toBe(3);
 });

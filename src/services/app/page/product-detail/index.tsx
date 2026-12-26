@@ -94,7 +94,7 @@ export default function ProductDetail({
           <p className="shop-description">{product.description}</p>
           {teas.length > 0 && (
             <Suspense>
-              <TeaTags names={teas} label="든 차" />
+              <TeaTags names={teas} label="선물 구성" />
             </Suspense>
           )}
           {!isMobile && purchase}

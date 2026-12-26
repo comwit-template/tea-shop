@@ -10,13 +10,13 @@ export function Story({ detail }: { detail: ProductView["detail"] }) {
         <section className="qk-notes">
           {leaf && (
             <div>
-              <h2>잎</h2>
+              <h2>우리기 전</h2>
               <p>{leaf}</p>
             </div>
           )}
           {tastes.length > 0 && (
             <div>
-              <h2>맛</h2>
+              <h2>맛과 향</h2>
               <dl>
                 {tastes.map(({ name, text }) => (
                   <div key={name}>

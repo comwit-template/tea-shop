@@ -15,7 +15,9 @@ export function GiftSets() {
   return (
     <>
       <h1 className="shop-page-title">{text.pages.gift}</h1>
-      {sets.length === 0 && <EmptyState title="준비 중인 선물이 없어요." />}
+      {sets.length === 0 && (
+        <EmptyState title="현재 판매 중인 선물 묶음이 없습니다." />
+      )}
       {sets.map((set, index) => (
         <section key={set.id} className="qk-gift">
           <Link href={`/products/${set.id}`} aria-label={set.name}>
