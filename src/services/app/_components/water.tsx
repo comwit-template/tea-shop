@@ -16,8 +16,11 @@ const ROWS = 48;
 const FRAME_MS = 32;
 /** 다 우린 뒤에도 물이 조금 더 움직이다 멈춘다. */
 const REST_MS = 20_000;
-const STEPS = 256;
+const STEPS = 2048;
 const MAX = 3.2;
+/** 물의 움직임은 성긴 격자로 풀고, 그릴 때 한 칸을 이만큼 잘게 나눠 가장자리가 계단처럼 보이지 않게 한다. */
+const FINE = 4;
+const WEIGHTS = splineWeights(FINE);
 
 /**
  * 수조 물 위에 차의 색을 입히는 막. 담근 자리에서 색이 가라앉아 바닥을 따라 퍼지고, 남은 시간만큼 고르게 진해진다.
@@ -50,6 +53,8 @@ export function Water({
     let spin = new Float32Array(0);
     let spinNext = new Float32Array(0);
     let stream = new Float32Array(0);
+    let tall = new Float32Array(0);
+    let image: ImageData | null = null;
     let shown: Brew | null = null;
     let depth = 1;
     let frame = 0;
@@ -70,8 +75,10 @@ export function Water({
       spin = new Float32Array(cols * ROWS);
       spinNext = new Float32Array(cols * ROWS);
       stream = new Float32Array(cols * ROWS);
-      element.width = cols;
-      element.height = ROWS;
+      tall = new Float32Array(cols * ROWS * FINE);
+      element.width = cols * FINE;
+      element.height = ROWS * FINE;
+      image = context.createImageData(element.width, element.height);
     };
 
     const sourceColumn = () => {
@@ -204,16 +211,41 @@ export function Water({
       );
     }
 
+    /** 세로로 먼저, 이어서 가로로 이웃 네 칸을 부드럽게 이어 그린다. */
     function paint() {
-      const image = context!.createImageData(cols, ROWS);
+      if (!image) return;
+      const { data, width, height } = image;
       const shades = shadesOf(shown ? toRgb(shown.color) : [255, 255, 255]);
-      for (let i = 0; i < field.length; i++) {
-        const shade =
-          Math.min(STEPS - 1, ((field[i] * depth) / MAX) * STEPS) | 0;
-        image.data[i * 4] = shades[shade * 3];
-        image.data[i * 4 + 1] = shades[shade * 3 + 1];
-        image.data[i * 4 + 2] = shades[shade * 3 + 2];
-        image.data[i * 4 + 3] = 255;
+      const scale = (depth / MAX) * STEPS;
+      for (let y = 0; y < height; y++) {
+        const [a, b, c, d] = WEIGHTS[y % FINE];
+        const [i0, i1, i2, i3] = cellsAround(y, ROWS).map((row) => row * cols);
+        const out = y * cols;
+        for (let x = 0; x < cols; x++)
+          tall[out + x] =
+            (field[i0 + x] * a +
+              field[i1 + x] * b +
+              field[i2 + x] * c +
+              field[i3 + x] * d) *
+            scale;
+      }
+      for (let x = 0; x < width; x++) {
+        const [a, b, c, d] = WEIGHTS[x % FINE];
+        const [i0, i1, i2, i3] = cellsAround(x, cols);
+        for (let y = 0; y < height; y++) {
+          const from = y * cols;
+          const value =
+            tall[from + i0] * a +
+            tall[from + i1] * b +
+            tall[from + i2] * c +
+            tall[from + i3] * d;
+          const shade = Math.min(STEPS - 1, value | 0) * 3;
+          const to = (y * width + x) * 4;
+          data[to] = shades[shade];
+          data[to + 1] = shades[shade + 1];
+          data[to + 2] = shades[shade + 2];
+          data[to + 3] = 255;
+        }
       }
       context!.putImageData(image, 0, 0);
     }
@@ -268,4 +300,25 @@ function shadesOf(rgb: Rgb) {
       table[i * 3 + c] =
         255 * (Math.max(8, rgb[c]) / 255) ** ((i / STEPS) * MAX);
   return table;
+}
+
+/** 잘게 나눈 자리마다 이웃 네 칸을 섞는 비율(3차 B 스플라인). 넷을 더하면 1이다. */
+function splineWeights(parts: number) {
+  return Array.from({ length: parts }, (_, part) => {
+    const t = ((part + 0.5) / parts + 0.5) % 1;
+    return [
+      (1 - t) ** 3 / 6,
+      (3 * t ** 3 - 6 * t ** 2 + 4) / 6,
+      (-3 * t ** 3 + 3 * t ** 2 + 3 * t + 1) / 6,
+      t ** 3 / 6,
+    ] as const;
+  });
+}
+
+/** 잘게 나눈 자리를 둘러싼 네 칸. 끝에서는 마지막 칸을 되풀이한다. */
+function cellsAround(position: number, count: number) {
+  const base = Math.floor((position + 0.5) / FINE - 0.5);
+  return [-1, 0, 1, 2].map((offset) =>
+    Math.min(count - 1, Math.max(0, base + offset)),
+  );
 }
